@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Emotion-based Playlist Generator</title>
+    <!-- Include Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700&display=swap" rel="stylesheet">
+    <!-- Include Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-xh6BqmI3cOJ9uQSoCEch+CXzStL8tBaG3i1qDQW1V6pIBBBmE3ZupJ+1fjVBSZtxVdZW1pR8xJ5oO+j6YV6RjQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Custom Styles -->
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header styling */
+        header {
+            background-color: #1db954;
+            padding: 20px;
+            text-align: center;
+            color: #fff;
+        }
+
+        header h1 {
+            font-weight: 700;
+            font-size: 2rem;
+        }
+
+        /* Main container */
+        .container {
+            flex: 1;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            color: #1db954;
+            font-weight: 500;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #1db954;
+            padding-bottom: 10px;
+        }
+
+        /* Button styling */
+        .btn {
+            background-color: #1db954;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn:hover {
+            background-color: #18ac4d;
+        }
+
+        /* Input and textarea styling */
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 16px;
+            margin-bottom: 10px;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: #1db954;
+            outline: none;
+        }
+
+        /* Paragraph styling */
+        p {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #555;
+        }
+
+        p strong {
+            color: #333;
+        }
+
+        /* Playlist results */
+        #playlist-results {
+            margin-top: 20px;
+        }
+
+        #playlist-results p {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        #playlist-results a {
+            color: #1db954;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        #playlist-results a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer styling */
+        footer {
+            background-color: #1db954;
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                font-size: 14px;
+                padding: 10px 20px;
+            }
+
+            textarea {
+                font-size: 14px;
+            }
+
+            p {
+                font-size: 14px;
+            }
+
+            #playlist-results p {
+                font-size: 14px;
+            }
+        }
+    </style>
+    <!-- Include jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1><i class="fa fa-music"></i> Emotion-based Playlist Generator</h1>
+    </header>
+
+    <div class="container">
+        <h2><i class="fa fa-smile"></i> Face Emotion Detection</h2>
+        <button id="detect-emotion-btn" class="btn"><i class="fa fa-camera"></i> Detect Emotion</button>
+        <p>Emotion: <strong><span id="emotion-result">Not detected</span></strong></p>
+
+        <h2><i class="fa fa-keyboard"></i> Text Input</h2>
+        <textarea id="text-input" rows="4" placeholder="Enter your text here..."></textarea>
+        <button id="extract-keywords-btn" class="btn"><i class="fa fa-search"></i> Extract Keywords</button>
+        <p>Keywords: <strong><span id="keywords-result">None</span></strong></p>
+
+        <h2><i class="fa fa-microphone"></i> Voice Input</h2>
+        <button id="voice-input-btn" class="btn"><i class="fa fa-microphone-alt"></i> Use Voice Input</button>
+        <p>Transcribed Text: <strong><span id="voice-text-result">Not available</span></strong></p>
+        <p>Keywords: <strong><span id="voice-keywords-result">None</span></strong></p>
+
+        <h2><i class="fa fa-spotify"></i> Spotify Playlists</h2>
+        <button id="search-playlists-btn" class="btn"><i class="fa fa-search"></i> Search Playlists</button>
+        <div id="playlist-results"></div>
+    </div>
+
+    <footer>
+        &copy; 2023 Emotion-based Playlist Generator
+    </footer>
+
+    <script>
+        $(document).ready(function() {
+            // Face emotion detection
+            $("#detect-emotion-btn").click(function() {
+                $.post("/detect_emotion", function(data) {
+                    $("#emotion-result").text(data.emotion);
+                });
+            });
+
+            // Extract keywords from text
+            $("#extract-keywords-btn").click(function() {
+                const sentence = $("#text-input").val();
+                $.ajax({
+                    url: "/extract_keywords",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ sentence: sentence }),
+                    success: function(data) {
+                        $("#keywords-result").text(data.keywords.join(', '));
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error:", status, error);
+                    }
+                });
+            });
+
+            // Use voice input to extract keywords
+            $("#voice-input-btn").click(function() {
+                $.post("/voice_to_keywords", function(data) {
+                    $("#voice-text-result").text(data.text);
+                    $("#voice-keywords-result").text(data.keywords.join(', '));
+                });
+            });
+
+            // Search playlists on Spotify
+            $("#search-playlists-btn").click(function() {
+                const emotion = $("#emotion-result").text();
+                const keywords = $("#keywords-result").text().split(', ');
+                $.ajax({
+                    url: "/search_playlists",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ emotion: emotion, keywords: keywords }),
+                    success: function(data) {
+                        let playlistResults = '';
+                        data.playlists.forEach(function(p) {
+                            playlistResults += `<p><a href="${p.link}" target="_blank">${p.name}</a> by ${p.owner}</p>`;
+                        });
+                        $("#playlist-results").html(playlistResults);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error:", status, error);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
